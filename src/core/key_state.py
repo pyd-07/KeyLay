@@ -52,6 +52,7 @@ class KeyState:
                 if key in self.key_map:
                     modifier.append(self.key_map[key])
                 elif hasattr(key, 'char') and key.char is not None:
+                    print(f"char key: {key.char}")  # ← add this
                     characters.append(key.char)
             modifier.extend(characters)
             final = " + ".join(modifier)
