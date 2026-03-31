@@ -1,5 +1,5 @@
 # This module's job: define/design and present an overlay for key visualisation
-
+from PyQt6.QtGui import QPaintEvent
 # __init__:
 #   - set up the window with these properties: bottom right, transparent, decent size
 #   - create a label for displaying key string
@@ -42,20 +42,18 @@ class Overlay(QWidget):
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint |
             Qt.WindowType.WindowStaysOnTopHint |
-            Qt.WindowType.Tool  # ← add this, prevents taskbar entry
+            Qt.WindowType.Tool
         )
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
         self.setFixedSize(400, 80)
-        # screen positioning after size is set
-        screen = QApplication.primaryScreen().geometry()
-        x = screen.width() - 420
-        y = screen.height() - 100
-        self.move(x, y)
-        self.setStyleSheet("background: transparent;")
+        print(f"window size: {self.width()} x {self.height()}")
+        print(f"window pos: {self.x()}, {self.y()}")
+
 
     def _init_label(self):
 
-        self.label = QLabel("Ctrl + S", self)  # text, parent widget
+        self.label = QLabel(self)  # text, parent widget
         self.label.setStyleSheet("color: white; font-size: 28px;")
         self.label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label.setGeometry(0, 0, 400, 80)  # x, y, width, height
@@ -87,3 +85,14 @@ class Overlay(QWidget):
 
     def update_keys(self, key_string):
         self.queue.put(key_string)
+
+    def paintEvent(self, event):
+        from PyQt6.QtGui import QPainter, QColor, QPainterPath
+        from PyQt6.QtCore import QRectF
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(QColor(0, 0, 0, 180))  # dark, semi-transparent
+        painter.setPen(Qt.PenStyle.NoPen)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(self.rect()), 12, 12)
+        painter.drawPath(path)
